@@ -460,37 +460,68 @@ Limit options:
 
 Pricing data is statically embedded from `data/codex-rate-card.json`. The
 current snapshot source is the [OpenAI Codex pricing
-documentation](https://learn.chatgpt.com/docs/pricing#token-rates), checked 2026-09-30. The
+documentation](https://learn.chatgpt.com/docs/pricing#token-rates), checked 2026-12-01. The
 table below lists the latest effective version of every model in the embedded
 rate card. An em dash means no public token credit rate is available for that
 key. Model keys are the values used to match session records.
 
 | Model | Key | Input / 1M | Cached input / 1M | Output / 1M | Fast multiplier | Note |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| GPT-6 Astra | `gpt-6-astra` | 250 credits | 25 credits | 1,250 credits | 2.5x |  |
-| GPT-6.1 Sol | `gpt-6.1-sol` | 50 credits | 2.5 credits | 250 credits | 2.5x |  |
-| GPT-6 Sol | `gpt-6-sol` | 50 credits | 5 credits | 250 credits | 2.5x |  |
-| GPT-6 Luna | `gpt-6-luna` | 2.5 credits | 0.25 credits | 12.5 credits | 2.5x |  |
-| GPT-5.6 Sol | `gpt-5.6-sol` | 100 credits | 10 credits | 500 credits | 2.5x | promotional pricing available at least through 2026-11-21 |
-| Daybreak Blue | `gpt-daybreak-blue-latest` | 100 credits | 10 credits | 500 credits | 2.5x | uses GPT-5.6 Sol credit rates |
-| Daybreak Red | `gpt-daybreak-red-latest` | 312.5 credits | 31.25 credits | 1,875 credits | 1.0x | requires separate approval and provisioning; no additional Fast multiplier is documented |
-| GPT-5.6 Terra | `gpt-5.6-terra` | 50 credits | 5 credits | 300 credits | 2.5x |  |
-| GPT-5.6 Luna | `gpt-5.6-luna` | 5 credits | 0.5 credits | 30 credits | 2.5x |  |
-| GPT-Rosalind-Research | `gpt-rosalind-research` | 125 credits | 12.5 credits | 625 credits | 1.0x | no Fast credit multiplier is documented |
-| GPT-5.5 | `gpt-5.5` | 125 credits | 12.50 credits | 750 credits | 2.5x |  |
+| GPT-6.2 Astra | `gpt-6.2-astra` | 200 credits | 10 credits | 1,000 credits | 2.0x |  |
+| GPT-6.2 Astra Law | `gpt-6.2-astra-law` | 200 credits | 10 credits | 1,000 credits | 1.0x | [Trusted Access, promotional pricing at least through 2026-12-31](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing) |
+| GPT-6 Astra | `gpt-6-astra` | 250 credits | 25 credits | 1,250 credits | 2.0x |  |
+| GPT-6 Astra Law | `gpt-6-astra-law` | 250 credits | 25 credits | 1,250 credits | 1.0x | [Trusted Access, promotional pricing at least through 2026-12-31](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing) |
+| GPT-6.2 Sol | `gpt-6.2-sol` | 50 credits | 2.5 credits | 250 credits | 2.0x | same Standard rates as GPT-6.1 Sol |
+| GPT-6.1 Sol | `gpt-6.1-sol` | 50 credits | 2.5 credits | 250 credits | 2.0x |  |
+| GPT-6.1 Terra | `gpt-6.1-terra` | 25 credits | 1.25 credits | 125 credits | 2.0x |  |
+| GPT-6 Sol | `gpt-6-sol` | 50 credits | 5 credits | 250 credits | 2.0x |  |
+| GPT-6 Luna | `gpt-6-luna` | 2.5 credits | 0.25 credits | 12.5 credits | 2.0x |  |
+| GPT-5.6 Sol | `gpt-5.6-sol` | 100 credits | 10 credits | 500 credits | 2.0x | promotional rate still listed on 2026-12-01 |
+| Daybreak Blue | `gpt-daybreak-blue-latest` | 100 credits | 10 credits | 500 credits | 2.0x | uses GPT-5.6 Sol credit rates |
+| Daybreak Red | `gpt-daybreak-red-latest` | 312.5 credits | 31.25 credits | 1,875 credits | 1.0x | includes the `gpt-5.5-cyber-preview` and `gpt-5.6-cyber` model IDs |
+| GPT-6 Cyber | `gpt-6-cyber` | 500 credits | 50 credits | 2,500 credits | 1.0x | [Codex rate for approved Daybreak Red access](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing) |
+| GPT-5.6 Terra | `gpt-5.6-terra` | 50 credits | 5 credits | 300 credits | 2.0x |  |
+| GPT-5.6 Luna | `gpt-5.6-luna` | 5 credits | 0.5 credits | 30 credits | 2.0x |  |
+| GPT-6 Rosalind Research | `gpt-6-rosalind` | 250 credits | 25 credits | 1,250 credits | 1.0x | promotional pricing available at least through 2026-12-31 |
+| GPT-5.5 Rosalind Research | `gpt-rosalind-research` | 125 credits | 12.5 credits | 625 credits | 1.0x |  |
+| GPT-5.5 Rosalind Discovery | `gpt-rosalind-discovery` | 125 credits | 12.5 credits | 625 credits | 1.0x |  |
+| GPT-5.5 | `gpt-5.5` | 125 credits | 12.50 credits | 750 credits | 2.0x | historical rate |
 | GPT-5.4 | `gpt-5.4` | 62.50 credits | 6.250 credits | 375 credits | 2.0x |  |
 | GPT-5.4-mini | `gpt-5.4-mini` | 18.75 credits | 1.875 credits | 113 credits | 1.0x |  |
 | GPT-5.3-Codex | `gpt-5.3-codex` | 43.75 credits | 4.375 credits | 350 credits | 1.0x |  |
 | GPT-5.2 | `gpt-5.2` | 43.75 credits | 4.375 credits | 350 credits | 1.0x |  |
-| GPT-5.3-Codex-Spark | `gpt-5.3-codex-spark` | — | — | — | — | research preview; uses a separate usage limit |
+| GPT-5.3-Codex-Spark | `gpt-5.3-codex-spark` | — | — | — | — | [research preview used a separate usage limit and retired on 2026-09-14](https://learn.chatgpt.com/docs/changelog?date=2026-09-14) |
 | GPT-Image-2 (image) | `gpt-image-2 (image)` | 200 credits | 50 credits | 750 credits | 1.0x |  |
 | GPT-Image-2 (text) | `gpt-image-2 (text)` | 125 credits | 31.25 credits | 250 credits | 1.0x |  |
-| codex-auto-review | `codex-auto-review` | — | — | — | — | reviewer model key; no public token credit rate is documented |
+| codex-auto-review | `codex-auto-review` | 0 credits | 0 credits | 0 credits | 1.0x | [free for ChatGPT sign-in since 2026-10-06](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) |
 
-The Fast multipliers follow the [Codex Fast mode
-documentation](https://learn.chatgpt.com/docs/agent-configuration/speed#fast-mode).
-A `1.0x` value means that the embedded rate card applies no additional Fast
-credit multiplier for that model.
+The Fast column uses the general purchased-credit multiplier. A `1.0x` value
+means the rate card applies the Standard rate. Included usage and plan-specific
+promotions have their own multipliers. Through 2026-12-31, Fast on eligible
+ChatGPT Business Standard and Premium seats uses the Standard rate for workspace
+credits and included usage.
+[OpenAI speed multipliers](https://learn.chatgpt.com/docs/pricing#speed-multipliers) · [ChatGPT Business promotion](https://help.openai.com/en/articles/12003714-chatgpt-business-models-and-limits)
+
+The CLI estimates Standard and Fast usage. OpenAI lists Ultrafast for GPT-6
+Astra and GPT-6.1 Sol at 6x Standard for purchased credits and Enterprise
+pay-as-you-go. For GPT-6.2 Astra and Sol, the multiplier is 3x through
+2027-02-28, then 6x starting 2027-03-01 Pacific time.
+[OpenAI Ultrafast pricing](https://learn.chatgpt.com/docs/pricing#speed-multipliers)
+
+For dated first rates, the CLI uses 00:00 UTC on the public rollout or billing
+date as the cutoff.
+
+| Model | First rate date | Source |
+| --- | --- | --- |
+| GPT-6 Astra Law | 2026-09-17 | [Limited ChatGPT and Codex rollout](https://openai.com/index/astra-for-law/) |
+| GPT-6.1 Sol | 2026-09-29 | [Codex rollout](https://learn.chatgpt.com/docs/changelog?date=2026-09-29) |
+| GPT-5.5 Rosalind Research | 2026-10-05 | [June 3 model announcement, September 11 general availability for eligible organizations, and October 5 billing start](https://openai.com/index/introducing-new-capabilities-to-gpt-rosalind/) |
+| GPT-6.1 Terra | 2026-10-26 | [Work and Codex rollout](https://openai.com/index/introducing-gpt-6-1-terra/) |
+| GPT-6 Rosalind Research | 2026-10-30 | [Work and Codex rollout](https://help.openai.com/en/articles/9624314-model-release-notes) |
+| GPT-5.5 Rosalind Discovery | Undated | [OpenAI confirmed existing availability on October 30](https://help.openai.com/en/articles/9624314-model-release-notes) |
+| GPT-6 Cyber | 2026-11-05 | [Codex rollout](https://openai.com/index/introducing-gpt-6-cyber/) |
+| GPT-6.2 Astra and GPT-6.2 Sol | 2026-11-17 | [Work and Codex rollout](https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol) |
+| GPT-6.2 Astra Law | 2026-11-17 | [Trusted Access rollout](https://openai.com/index/astra-law-6-2/) |
 
 Historical price changes are selected using each usage record's UTC timestamp.
 A record at the exact effective timestamp uses the new price. Prices below are
@@ -501,6 +532,23 @@ shown as input / cached input / output credits per 1M tokens.
 | GPT-5.6 Terra | 62.50 / 6.250 / 375 credits (2.5x fast) | 50 / 5 / 300 credits (2.5x fast) | 2026-07-30T17:17:05.167Z | [GPT-5.6 Terra and Luna price reduction](https://x.com/OpenAI/status/2082878156483219672); official announcement time used as the auditable proxy cutoff |
 | GPT-5.6 Luna | 25 / 2.50 / 150 credits (2.5x fast) | 5 / 0.5 / 30 credits (2.5x fast) | 2026-07-30T17:17:05.167Z | [GPT-5.6 Terra and Luna price reduction](https://x.com/OpenAI/status/2082878156483219672); official announcement time used as the auditable proxy cutoff |
 | GPT-5.6 Sol | 125 / 12.50 / 750 credits (2.5x fast) | 100 / 10 / 500 credits (2.5x fast) | 2026-09-04T00:00:00Z | [GPT-5.6 Sol promotional pricing](https://learn.chatgpt.com/docs/pricing); documented GPT-6 Astra launch date at UTC midnight used as the auditable proxy cutoff |
+
+The Fast credit multiplier switches from 2.5x to 2.0x at 2026-09-29T00:00:00Z
+for GPT-6 Astra, GPT-6 Sol, GPT-6 Luna, GPT-5.6 Sol, Terra and Luna, Daybreak
+Blue, and GPT-5.5. Their Standard rates stay the same at that cutoff.
+[Archived September 29 OpenAI Speed documentation](https://spybara.com/openai/codex/history/docs/en/2026-09-28-2302..2026-09-29-2002/speed/)
+
+Auto-review drew on Codex usage before OpenAI made it free for ChatGPT sign-in.
+On July 30, OpenAI announced that moving the reviewer from GPT-5.4 to GPT-5.6
+Luna was expected to cut costs by about 90%. The CLI uses the free-policy
+announcement time, 2026-10-06T07:13:54.094Z, as the cutoff for the zero rate.
+Earlier records have an unknown rate. Code review follows its own billing rules.
+[July model change](https://x.com/OpenAI/status/2082878180478910571) · [Free Auto-review announcement](https://x.com/thsottiaux/status/2107368734981517634) · [OpenAI credit rate card](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing)
+
+OpenAI is targeting 2026-12-23 for GPT-5.6 Sol and Terra retirement in Work and
+Codex. Sol remains available through Daybreak Blue, and Terra remains available
+for workspaces with UAE inference residency.
+[OpenAI model release notes](https://help.openai.com/en/articles/9624314-model-release-notes)
 
 ## Development
 

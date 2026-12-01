@@ -185,16 +185,31 @@ pub fn normalize_model_name(model: &str) -> String {
 pub fn pricing_key_for_model(model: &str) -> String {
     let normalized = normalize_model_name(model);
     match normalized.as_str() {
+        "gpt-6.2 astra" => "gpt-6.2-astra".to_string(),
+        "gpt-6.2 astra law" | "gpt-6.2 astra for law" => "gpt-6.2-astra-law".to_string(),
+        "gpt-6.2 sol" => "gpt-6.2-sol".to_string(),
         "gpt-6 astra" | "astra" => "gpt-6-astra".to_string(),
+        "gpt-6 astra law" | "gpt-6 astra for law" => "gpt-6-astra-law".to_string(),
         "gpt-6.1 sol" => "gpt-6.1-sol".to_string(),
+        "gpt-6.1 terra" => "gpt-6.1-terra".to_string(),
         "gpt-6 sol" => "gpt-6-sol".to_string(),
         "gpt-6 luna" => "gpt-6-luna".to_string(),
         "gpt-5.6" | "gpt-5.6 sol" => "gpt-5.6-sol".to_string(),
         "daybreak blue" | "daybreak-blue" | "gpt-daybreak-blue" => {
             "gpt-daybreak-blue-latest".to_string()
         }
-        "daybreak red" | "daybreak-red" | "gpt-daybreak-red" | "gpt-5.6 cyber"
+        "daybreak red"
+        | "daybreak-red"
+        | "gpt-daybreak-red"
+        | "gpt-5.5 cyber"
+        | "gpt-5.5-cyber"
+        | "gpt-5.5-cyber-preview"
+        | "gpt-5.6 cyber"
         | "gpt-5.6-cyber" => "gpt-daybreak-red-latest".to_string(),
+        "gpt-6 cyber" => "gpt-6-cyber".to_string(),
+        "gpt-6 rosalind research" | "gpt-6-rosalind-research" => "gpt-6-rosalind".to_string(),
+        "gpt-5.5 rosalind research" => "gpt-rosalind-research".to_string(),
+        "gpt-5.5 rosalind discovery" => "gpt-rosalind-discovery".to_string(),
         "gpt-5.4 mini" => "gpt-5.4-mini".to_string(),
         "gpt-5.3 codex" => "gpt-5.3-codex".to_string(),
         "gpt-5.3 codex spark" => "gpt-5.3-codex-spark".to_string(),
@@ -563,26 +578,7 @@ fn validate_rate_card(raw: &RawRateCard) {
 
         let mut previous_effective_at = None;
         for (index, version) in model.versions.iter().enumerate() {
-            if index == 0 {
-                if version.effective_at.is_some() {
-                    panic!(
-                        "data/codex-rate-card.json model {} first pricing version must use effective_at null",
-                        model.key
-                    );
-                }
-                if version.event.is_some() {
-                    panic!(
-                        "data/codex-rate-card.json model {} baseline pricing version cannot reference an event",
-                        model.key
-                    );
-                }
-            } else {
-                let effective_at = version.effective_at.as_deref().unwrap_or_else(|| {
-                    panic!(
-                        "data/codex-rate-card.json model {} non-baseline pricing version must define effective_at",
-                        model.key
-                    )
-                });
+            if let Some(effective_at) = version.effective_at.as_deref() {
                 let effective_at =
                     parse_timestamp(effective_at, "models[].versions[].effective_at");
                 if previous_effective_at.is_some_and(|previous| effective_at <= previous) {
@@ -595,7 +591,7 @@ fn validate_rate_card(raw: &RawRateCard) {
 
                 let event = version.event.as_deref().unwrap_or_else(|| {
                     panic!(
-                        "data/codex-rate-card.json model {} non-baseline pricing version must reference an event",
+                        "data/codex-rate-card.json model {} dated pricing version must reference an event",
                         model.key
                     )
                 });
@@ -605,6 +601,11 @@ fn validate_rate_card(raw: &RawRateCard) {
                         model.key, event
                     );
                 }
+            } else if index != 0 || version.event.is_some() {
+                panic!(
+                    "data/codex-rate-card.json model {} only allows an undated first pricing version without an event",
+                    model.key
+                );
             }
 
             assert_non_negative_finite(
@@ -672,7 +673,13 @@ mod tests {
         assert_eq!(normalize_model_name("  GPT-5.4   MINI "), "gpt-5.4 mini");
         assert_eq!(pricing_key_for_model("GPT-5.4   MINI"), "gpt-5.4-mini");
         assert_eq!(pricing_key_for_model("GPT-6 Astra"), "gpt-6-astra");
+        assert_eq!(pricing_key_for_model("GPT-6.2 Astra"), "gpt-6.2-astra");
+        assert_eq!(
+            pricing_key_for_model("GPT-6.2 Astra for Law"),
+            "gpt-6.2-astra-law"
+        );
         assert_eq!(pricing_key_for_model("  GPT-6.1   SOL "), "gpt-6.1-sol");
+        assert_eq!(pricing_key_for_model("GPT-6.1 Terra"), "gpt-6.1-terra");
         assert_eq!(pricing_key_for_model("GPT-6 Sol"), "gpt-6-sol");
         assert_eq!(pricing_key_for_model("GPT-6 Luna"), "gpt-6-luna");
         assert_eq!(
@@ -734,24 +741,43 @@ mod tests {
             assert_eq!(pricing.input_credits_per_million, input);
             assert_eq!(pricing.cached_input_credits_per_million, cached_input);
             assert_eq!(pricing.output_credits_per_million, output);
-            assert_eq!(pricing.fast_credit_multiplier, 2.5);
+            assert_eq!(pricing.fast_credit_multiplier, 2.0);
         }
     }
 
     #[test]
     fn loads_new_model_pricing_by_session_key() {
         let expected = [
-            ("gpt-6-astra", "GPT-6 Astra", 250.0, 25.0, 1250.0, 2.5),
-            ("gpt-6.1-sol", "GPT-6.1 Sol", 50.0, 2.5, 250.0, 2.5),
-            ("gpt-6-sol", "GPT-6 Sol", 50.0, 5.0, 250.0, 2.5),
-            ("gpt-6-luna", "GPT-6 Luna", 2.5, 0.25, 12.5, 2.5),
+            ("gpt-6.2-astra", "GPT-6.2 Astra", 200.0, 10.0, 1000.0, 2.0),
+            (
+                "gpt-6.2-astra-law",
+                "GPT-6.2 Astra Law",
+                200.0,
+                10.0,
+                1000.0,
+                1.0,
+            ),
+            ("gpt-6.2-sol", "GPT-6.2 Sol", 50.0, 2.5, 250.0, 2.0),
+            ("gpt-6-astra", "GPT-6 Astra", 250.0, 25.0, 1250.0, 2.0),
+            (
+                "gpt-6-astra-law",
+                "GPT-6 Astra Law",
+                250.0,
+                25.0,
+                1250.0,
+                1.0,
+            ),
+            ("gpt-6.1-sol", "GPT-6.1 Sol", 50.0, 2.5, 250.0, 2.0),
+            ("gpt-6.1-terra", "GPT-6.1 Terra", 25.0, 1.25, 125.0, 2.0),
+            ("gpt-6-sol", "GPT-6 Sol", 50.0, 5.0, 250.0, 2.0),
+            ("gpt-6-luna", "GPT-6 Luna", 2.5, 0.25, 12.5, 2.0),
             (
                 "gpt-daybreak-blue-latest",
                 "Daybreak Blue",
                 100.0,
                 10.0,
                 500.0,
-                2.5,
+                2.0,
             ),
             (
                 "gpt-daybreak-red-latest",
@@ -763,12 +789,29 @@ mod tests {
             ),
             (
                 "gpt-rosalind-research",
-                "GPT-Rosalind-Research",
+                "GPT-5.5 Rosalind Research",
                 125.0,
                 12.5,
                 625.0,
                 1.0,
             ),
+            (
+                "gpt-rosalind-discovery",
+                "GPT-5.5 Rosalind Discovery",
+                125.0,
+                12.5,
+                625.0,
+                1.0,
+            ),
+            (
+                "gpt-6-rosalind",
+                "GPT-6 Rosalind Research",
+                250.0,
+                25.0,
+                1250.0,
+                1.0,
+            ),
+            ("gpt-6-cyber", "GPT-6 Cyber", 500.0, 50.0, 2500.0, 1.0),
         ];
 
         for (key, label, input, cached_input, output, fast_multiplier) in expected {
@@ -809,8 +852,8 @@ mod tests {
                 timestamp,
             );
             assert!(fast.priced);
-            assert_eq!(fast.credit_multiplier, 2.5);
-            assert_eq!(fast.credits, 756.25);
+            assert_eq!(fast.credit_multiplier, 2.0);
+            assert_eq!(fast.credits, 605.0);
         }
 
         let previous_sol = calculate_credit_cost_at("gpt-6-sol", usage, timestamp);
@@ -837,16 +880,16 @@ mod tests {
             PricingContext::fast(),
         );
 
-        assert_eq!(gpt55.credit_multiplier, 2.5);
-        assert!((gpt55.credits - 0.81875).abs() < 0.000001);
+        assert_eq!(gpt55.credit_multiplier, 2.0);
+        assert!((gpt55.credits - 0.655).abs() < 0.000001);
         assert_eq!(gpt54.credit_multiplier, 2.0);
         assert!((gpt54.credits - 0.3275).abs() < 0.000001);
-        assert_eq!(gpt56.credit_multiplier, 2.5);
-        assert!((gpt56.credits - 0.3275).abs() < 0.000001);
-        assert_eq!(astra.credit_multiplier, 2.5);
-        assert!((astra.credits - 1.45).abs() < 0.000001);
-        assert_eq!(daybreak_blue.credit_multiplier, 2.5);
-        assert!((daybreak_blue.credits - 0.58).abs() < 0.000001);
+        assert_eq!(gpt56.credit_multiplier, 2.0);
+        assert!((gpt56.credits - 0.262).abs() < 0.000001);
+        assert_eq!(astra.credit_multiplier, 2.0);
+        assert!((astra.credits - 1.16).abs() < 0.000001);
+        assert_eq!(daybreak_blue.credit_multiplier, 2.0);
+        assert!((daybreak_blue.credits - 0.464).abs() < 0.000001);
     }
 
     #[test]
@@ -899,28 +942,27 @@ mod tests {
         assert_eq!(cost.pricing_label, "GPT-5.3-Codex-Spark");
         assert_eq!(
             cost.unpriced_reason.as_deref(),
-            Some("research preview; uses a separate usage limit and has no token credit rate")
+            Some("Research preview used a separate usage limit and had no token credit rate. Retired from Codex on 2026-09-14.")
         );
         assert_eq!(cost.credits, 0.0);
     }
 
     #[test]
-    fn auto_review_key_is_known_but_not_assigned_an_unpublished_rate() {
-        let cost = calculate_credit_cost(
-            "codex-auto-review",
-            TokenUsage {
-                input_tokens: 500,
-                cached_input_tokens: 0,
-                output_tokens: 100,
-            },
-        );
+    fn auto_review_is_free_from_the_public_announcement() {
+        let model = "codex-auto-review";
+        let cutoff = parse_timestamp("2026-10-06T07:13:54.094Z", "test.cutoff");
+        let before = cutoff - chrono::Duration::milliseconds(1);
+        let usage = TokenUsage {
+            input_tokens: 500,
+            cached_input_tokens: 200,
+            output_tokens: 100,
+        };
 
-        assert!(!cost.priced);
-        assert_eq!(cost.pricing_label, "codex-auto-review");
-        assert_eq!(
-            cost.unpriced_reason.as_deref(),
-            Some("No public token credit rate is documented for this reviewer model key.")
-        );
+        assert!(!calculate_credit_cost_at(model, usage, before).priced);
+        let cost = calculate_credit_cost_at(model, usage, cutoff);
+        assert!(cost.priced);
+        assert_eq!(cost.credits, 0.0);
+        assert_eq!(cost.unpriced_reason, None);
     }
 
     #[test]
@@ -930,7 +972,7 @@ mod tests {
             .map(|pricing| pricing.key)
             .collect::<Vec<_>>();
 
-        assert_eq!(keys.first().map(String::as_str), Some("gpt-5.2"));
+        assert_eq!(keys.first().map(String::as_str), Some("codex-auto-review"));
         assert!(keys.iter().any(|k| k == "gpt-5.5"));
     }
 
@@ -941,14 +983,13 @@ mod tests {
             CODEX_RATE_CARD_SOURCE.url,
             "https://learn.chatgpt.com/docs/pricing"
         );
-        assert_eq!(CODEX_RATE_CARD_SOURCE.checked_at, "2026-09-30");
+        assert_eq!(CODEX_RATE_CARD_SOURCE.checked_at, "2026-12-01");
         assert_eq!(CODEX_RATE_CARD_SOURCE.credit_to_usd, "25 credits = $1");
         assert!((CODEX_RATE_CARD_SOURCE.credits_per_usd - 25.0).abs() < f64::EPSILON);
-        assert_eq!(list_model_pricing().len(), 17);
+        assert_eq!(list_model_pricing().len(), 26);
         let unpriced = list_known_unpriced_models();
-        assert_eq!(unpriced.len(), 2);
-        assert_eq!(unpriced[0].key, "codex-auto-review");
-        assert_eq!(unpriced[1].key, "gpt-5.3-codex-spark");
+        assert_eq!(unpriced.len(), 1);
+        assert_eq!(unpriced[0].key, "gpt-5.3-codex-spark");
     }
 
     #[test]
@@ -1111,6 +1152,30 @@ mod tests {
     }
 
     #[test]
+    fn applies_dated_initial_rates_at_effective_time() {
+        for (model, effective_at) in [
+            ("gpt-6-astra-law", "2026-09-17T00:00:00Z"),
+            ("gpt-6.1-sol", "2026-09-29T00:00:00Z"),
+            ("gpt-rosalind-research", "2026-10-05T00:00:00Z"),
+            ("gpt-6.1-terra", "2026-10-26T00:00:00Z"),
+            ("gpt-6-rosalind", "2026-10-30T00:00:00Z"),
+            ("gpt-6-cyber", "2026-11-05T00:00:00Z"),
+            ("gpt-6.2-astra", "2026-11-17T00:00:00Z"),
+            ("gpt-6.2-astra-law", "2026-11-17T00:00:00Z"),
+            ("gpt-6.2-sol", "2026-11-17T00:00:00Z"),
+        ] {
+            let cutoff = parse_timestamp(effective_at, "test.cutoff");
+            let before = cutoff - chrono::Duration::milliseconds(1);
+
+            assert!(get_model_pricing_at(model, before).is_none(), "{model}");
+            assert_eq!(
+                get_model_pricing_at(model, cutoff),
+                get_model_pricing(model)
+            );
+        }
+    }
+
+    #[test]
     fn lists_price_changes_with_their_events() {
         let changes = list_model_pricing_changes();
         let keys = changes
@@ -1118,7 +1183,22 @@ mod tests {
             .map(|change| change.model_key.as_str())
             .collect::<Vec<_>>();
 
-        assert_eq!(keys, vec!["gpt-5.6-luna", "gpt-5.6-terra", "gpt-5.6-sol"]);
+        assert_eq!(
+            keys,
+            [
+                "gpt-5.6-luna",
+                "gpt-5.6-terra",
+                "gpt-5.6-sol",
+                "gpt-5.5",
+                "gpt-5.6-luna",
+                "gpt-5.6-sol",
+                "gpt-5.6-terra",
+                "gpt-6-astra",
+                "gpt-6-luna",
+                "gpt-6-sol",
+                "gpt-daybreak-blue-latest",
+            ]
+        );
         for change in changes.iter().take(2) {
             assert_eq!(
                 change.effective_at,
@@ -1129,7 +1209,7 @@ mod tests {
             assert_eq!(change.new_pricing.fast_credit_multiplier, 2.5);
         }
 
-        let sol = changes.last().expect("Sol price change");
+        let sol = &changes[2];
         assert_eq!(
             sol.effective_at,
             parse_timestamp("2026-09-04T00:00:00Z", "test.cutoff")
@@ -1137,6 +1217,26 @@ mod tests {
         assert_eq!(sol.event.key, "2026-09-04-gpt-5.6-sol-promotional-pricing");
         assert_eq!(sol.old_pricing.input_credits_per_million, 125.0);
         assert_eq!(sol.new_pricing.input_credits_per_million, 100.0);
+
+        let cutoff = parse_timestamp("2026-09-29T00:00:00Z", "test.cutoff");
+        let before = cutoff - chrono::Duration::milliseconds(1);
+        for change in &changes[3..] {
+            let model = &change.model_key;
+            assert_eq!(change.effective_at, cutoff);
+            assert_eq!(change.event.key, "2026-09-29-fast-credit-rate");
+            assert_eq!(
+                get_model_pricing_at(model, before)
+                    .unwrap()
+                    .fast_credit_multiplier,
+                2.5
+            );
+            assert_eq!(
+                get_model_pricing_at(model, cutoff)
+                    .unwrap()
+                    .fast_credit_multiplier,
+                2.0
+            );
+        }
     }
 
     #[test]

@@ -93,37 +93,31 @@ fn stat_json_schema_and_account_attribution_are_stable() {
 #[test]
 fn stat_prices_new_models_and_reports_known_unpriced_keys() {
     let sandbox = Sandbox::new();
-    let sessions_dir = sandbox.home.join("new-model-sessions/2026/05/10");
+    let sessions_dir = sandbox.home.join("new-model-sessions/2026/11/18");
     fs::create_dir_all(&sessions_dir).expect("create new model sessions dir");
     let models = [
-        ("astra", "gpt-6-astra", "2026-05-10T09:00:00.000Z"),
-        (
-            "daybreak-blue",
-            "gpt-daybreak-blue-latest",
-            "2026-05-10T10:00:00.000Z",
-        ),
-        (
-            "daybreak-red",
-            "gpt-daybreak-red-latest",
-            "2026-05-10T11:00:00.000Z",
-        ),
-        ("spark", "gpt-5.3-codex-spark", "2026-05-10T12:00:00.000Z"),
-        ("sol", "gpt-6-sol", "2026-05-10T13:00:00.000Z"),
-        ("sol-6.1", "gpt-6.1-sol", "2026-05-10T13:30:00.000Z"),
-        ("luna", "gpt-6-luna", "2026-05-10T14:00:00.000Z"),
-        (
-            "rosalind",
-            "gpt-rosalind-research",
-            "2026-05-10T15:00:00.000Z",
-        ),
-        (
-            "auto-review",
-            "codex-auto-review",
-            "2026-05-10T16:00:00.000Z",
-        ),
+        ("astra", "gpt-6-astra"),
+        ("astra-law", "gpt-6-astra-law"),
+        ("astra-6.2", "gpt-6.2-astra"),
+        ("astra-law-6.2", "gpt-6.2-astra-law"),
+        ("daybreak-blue", "gpt-daybreak-blue-latest"),
+        ("daybreak-red", "gpt-daybreak-red-latest"),
+        ("cyber-5.5", "gpt-5.5-cyber-preview"),
+        ("cyber-6", "gpt-6-cyber"),
+        ("spark", "gpt-5.3-codex-spark"),
+        ("sol", "gpt-6-sol"),
+        ("sol-6.1", "gpt-6.1-sol"),
+        ("sol-6.2", "gpt-6.2-sol"),
+        ("terra-6.1", "gpt-6.1-terra"),
+        ("luna", "gpt-6-luna"),
+        ("rosalind", "gpt-rosalind-research"),
+        ("rosalind-discovery", "gpt-rosalind-discovery"),
+        ("rosalind-6", "gpt-6-rosalind"),
+        ("auto-review", "codex-auto-review"),
     ];
 
-    for (session_id, model, timestamp) in models {
+    for (session_id, model) in models {
+        let timestamp = "2026-11-18T12:00:00.000Z";
         let session_meta = serde_json::json!({
             "timestamp": timestamp,
             "type": "session_meta",
@@ -191,12 +185,22 @@ fn stat_prices_new_models_and_reports_known_unpriced_keys() {
 
     for (model, expected_credits) in [
         ("gpt-6-astra", 250.0),
+        ("gpt-6-astra-law", 250.0),
+        ("gpt-6.2-astra", 200.0),
+        ("gpt-6.2-astra-law", 200.0),
         ("gpt-6-sol", 50.0),
         ("gpt-6.1-sol", 50.0),
+        ("gpt-6.2-sol", 50.0),
+        ("gpt-6.1-terra", 25.0),
         ("gpt-6-luna", 2.5),
         ("gpt-daybreak-blue-latest", 100.0),
         ("gpt-daybreak-red-latest", 312.5),
+        ("gpt-5.5-cyber-preview", 312.5),
+        ("gpt-6-cyber", 500.0),
         ("gpt-rosalind-research", 125.0),
+        ("gpt-rosalind-discovery", 125.0),
+        ("gpt-6-rosalind", 250.0),
+        ("codex-auto-review", 0.0),
     ] {
         let row = rows
             .iter()
@@ -215,35 +219,23 @@ fn stat_prices_new_models_and_reports_known_unpriced_keys() {
     assert_json_eq(&spark["pricedCalls"], 0, "Spark priced calls");
     assert_json_eq(&spark["unpricedCalls"], 1, "Spark unpriced calls");
 
-    let auto_review = rows
-        .iter()
-        .find(|row| row["key"] == "codex-auto-review")
-        .expect("Auto-review model row");
-    assert_json_f64(&auto_review["credits"], 0.0, "Auto-review credits");
-    assert_json_eq(&auto_review["pricedCalls"], 0, "Auto-review priced calls");
-    assert_json_eq(
-        &auto_review["unpricedCalls"],
-        1,
-        "Auto-review unpriced calls",
-    );
-
     assert_json_f64(
         &report["totals"]["credits"],
-        890.0,
+        2802.5,
         "new model total credits",
     );
     assert_json_eq(
         &report["totals"]["pricedCalls"],
-        7,
+        17,
         "new model priced calls",
     );
     assert_json_eq(
         &report["totals"]["unpricedCalls"],
-        2,
+        1,
         "new model unpriced calls",
     );
     let unpriced = assert_array(&report["unpricedModels"], "new model unpriced models");
-    assert_eq!(unpriced.len(), 2);
+    assert_eq!(unpriced.len(), 1);
     let spark = unpriced
         .iter()
         .find(|model| model["pricingKey"] == "gpt-5.3-codex-spark")
@@ -255,17 +247,8 @@ fn stat_prices_new_models_and_reports_known_unpriced_keys() {
     );
     assert_json_eq(
         &spark["note"],
-        "research preview; uses a separate usage limit and has no token credit rate",
+        "Research preview used a separate usage limit and had no token credit rate. Retired from Codex on 2026-09-14.",
         "Spark unpriced note",
-    );
-    let auto_review = unpriced
-        .iter()
-        .find(|model| model["pricingKey"] == "codex-auto-review")
-        .expect("Auto-review unpriced model");
-    assert_json_eq(
-        &auto_review["note"],
-        "No public token credit rate is documented for this reviewer model key.",
-        "Auto-review unpriced note",
     );
 }
 

@@ -2,7 +2,7 @@
   "source": {
     "name": "OpenAI Codex pricing",
     "url": "https://learn.chatgpt.com/docs/pricing",
-    "checked_at": "2026-09-30",
+    "checked_at": "2026-12-01",
     "credit_to_usd": "25 credits = $1"
   },
   "events": [
@@ -19,9 +19,101 @@
       "announced_at": "2026-09-04T00:00:00Z",
       "url": "https://learn.chatgpt.com/docs/pricing",
       "note": "The effective_at cutoff uses the documented GPT-6 Astra launch date at UTC midnight as an auditable proxy because OpenAI did not publish the exact backend billing cutover time."
+    },
+    {
+      "key": "2026-09-17-gpt-6-astra-law-launch",
+      "title": "GPT-6 Astra for Law limited rollout",
+      "announced_at": "2026-09-17T00:00:00Z",
+      "url": "https://openai.com/index/astra-for-law/",
+      "note": "The public ChatGPT and Codex launch date at UTC midnight is used as the cutoff."
+    },
+    {
+      "key": "2026-09-29-fast-credit-rate",
+      "title": "Fast credit rate and GPT-6.1 Sol launch",
+      "announced_at": "2026-09-29T00:00:00Z",
+      "url": "https://spybara.com/openai/codex/history/docs/en/2026-09-28-2302..2026-09-29-2002/speed/",
+      "note": "OpenAI's September 29 Speed documentation records a 2x multiplier for purchased credits and Enterprise pay-as-you-go. The documentation date at UTC midnight is used as the cutoff."
+    },
+    {
+      "key": "2026-10-05-gpt-5.5-rosalind-research-billing",
+      "title": "GPT-5.5 Rosalind Research billing begins",
+      "announced_at": "2026-09-11T00:00:00Z",
+      "url": "https://openai.com/index/introducing-new-capabilities-to-gpt-rosalind/",
+      "note": "OpenAI announced October 5 as the start of published pricing. UTC midnight is used as the cutoff."
+    },
+    {
+      "key": "2026-10-06-codex-auto-review-free",
+      "title": "Codex Auto-review becomes free with ChatGPT sign-in",
+      "announced_at": "2026-10-06T07:13:54.094Z",
+      "url": "https://x.com/thsottiaux/status/2107368734981517634",
+      "note": "The public announcement time is used as the pricing cutoff."
+    },
+    {
+      "key": "2026-10-26-gpt-6.1-terra-launch",
+      "title": "GPT-6.1 Terra rollout",
+      "announced_at": "2026-10-26T00:00:00Z",
+      "url": "https://openai.com/index/introducing-gpt-6-1-terra/",
+      "note": "The public Work and Codex launch date at UTC midnight is used as the cutoff."
+    },
+    {
+      "key": "2026-10-30-gpt-6-rosalind-research-launch",
+      "title": "GPT-6 Rosalind Research rollout",
+      "announced_at": "2026-10-30T00:00:00Z",
+      "url": "https://help.openai.com/en/articles/9624314-model-release-notes",
+      "note": "The public Work and Codex launch date at UTC midnight is used as the cutoff."
+    },
+    {
+      "key": "2026-11-05-gpt-6-cyber-launch",
+      "title": "GPT-6 Cyber rollout",
+      "announced_at": "2026-11-05T00:00:00Z",
+      "url": "https://openai.com/index/introducing-gpt-6-cyber/",
+      "note": "The public Codex launch date at UTC midnight is used as the cutoff."
+    },
+    {
+      "key": "2026-11-17-gpt-6.2-astra-sol-launch",
+      "title": "GPT-6.2 Astra and Sol rollout",
+      "announced_at": "2026-11-17T00:00:00Z",
+      "url": "https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol",
+      "note": "The public Work and Codex launch date at UTC midnight is used as the cutoff."
+    },
+    {
+      "key": "2026-11-17-gpt-6.2-astra-law-launch",
+      "title": "GPT-6.2 Astra for Law rollout",
+      "announced_at": "2026-11-17T00:00:00Z",
+      "url": "https://openai.com/index/astra-law-6-2/",
+      "note": "The public launch date at UTC midnight is used as the cutoff."
     }
   ],
   "models": [
+    {
+      "key": "gpt-6.2-astra",
+      "label": "GPT-6.2 Astra",
+      "versions": [
+        {
+          "effective_at": "2026-11-17T00:00:00Z",
+          "event": "2026-11-17-gpt-6.2-astra-sol-launch",
+          "input_credits_per_million": 200.0,
+          "cached_input_credits_per_million": 10.0,
+          "output_credits_per_million": 1000.0,
+          "fast_credit_multiplier": 2.0
+        }
+      ]
+    },
+    {
+      "key": "gpt-6.2-astra-law",
+      "label": "GPT-6.2 Astra Law",
+      "versions": [
+        {
+          "effective_at": "2026-11-17T00:00:00Z",
+          "event": "2026-11-17-gpt-6.2-astra-law-launch",
+          "input_credits_per_million": 200.0,
+          "cached_input_credits_per_million": 10.0,
+          "output_credits_per_million": 1000.0,
+          "fast_credit_multiplier": 1.0
+        }
+      ],
+      "note": "Trusted Access. Standard speed at launch. Promotional pricing is available at least through 2026-12-31."
+    },
     {
       "key": "gpt-6-astra",
       "label": "GPT-6 Astra",
@@ -32,6 +124,43 @@
           "cached_input_credits_per_million": 25.0,
           "output_credits_per_million": 1250.0,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 250.0,
+          "cached_input_credits_per_million": 25.0,
+          "output_credits_per_million": 1250.0,
+          "fast_credit_multiplier": 2.0
+        }
+      ]
+    },
+    {
+      "key": "gpt-6-astra-law",
+      "label": "GPT-6 Astra Law",
+      "versions": [
+        {
+          "effective_at": "2026-09-17T00:00:00Z",
+          "event": "2026-09-17-gpt-6-astra-law-launch",
+          "input_credits_per_million": 250.0,
+          "cached_input_credits_per_million": 25.0,
+          "output_credits_per_million": 1250.0,
+          "fast_credit_multiplier": 1.0
+        }
+      ],
+      "note": "Trusted Access. Promotional pricing is available at least through 2026-12-31."
+    },
+    {
+      "key": "gpt-6.2-sol",
+      "label": "GPT-6.2 Sol",
+      "versions": [
+        {
+          "effective_at": "2026-11-17T00:00:00Z",
+          "event": "2026-11-17-gpt-6.2-astra-sol-launch",
+          "input_credits_per_million": 50.0,
+          "cached_input_credits_per_million": 2.5,
+          "output_credits_per_million": 250.0,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
@@ -40,11 +169,26 @@
       "label": "GPT-6.1 Sol",
       "versions": [
         {
-          "effective_at": null,
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
           "input_credits_per_million": 50.0,
           "cached_input_credits_per_million": 2.5,
           "output_credits_per_million": 250.0,
-          "fast_credit_multiplier": 2.5
+          "fast_credit_multiplier": 2.0
+        }
+      ]
+    },
+    {
+      "key": "gpt-6.1-terra",
+      "label": "GPT-6.1 Terra",
+      "versions": [
+        {
+          "effective_at": "2026-10-26T00:00:00Z",
+          "event": "2026-10-26-gpt-6.1-terra-launch",
+          "input_credits_per_million": 25.0,
+          "cached_input_credits_per_million": 1.25,
+          "output_credits_per_million": 125.0,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
@@ -58,6 +202,14 @@
           "cached_input_credits_per_million": 5.0,
           "output_credits_per_million": 250.0,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 50.0,
+          "cached_input_credits_per_million": 5.0,
+          "output_credits_per_million": 250.0,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
@@ -71,6 +223,14 @@
           "cached_input_credits_per_million": 0.25,
           "output_credits_per_million": 12.5,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 2.5,
+          "cached_input_credits_per_million": 0.25,
+          "output_credits_per_million": 12.5,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
@@ -92,6 +252,14 @@
           "cached_input_credits_per_million": 10.0,
           "output_credits_per_million": 500.0,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 100.0,
+          "cached_input_credits_per_million": 10.0,
+          "output_credits_per_million": 500.0,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
@@ -105,6 +273,14 @@
           "cached_input_credits_per_million": 10.0,
           "output_credits_per_million": 500.0,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 100.0,
+          "cached_input_credits_per_million": 10.0,
+          "output_credits_per_million": 500.0,
+          "fast_credit_multiplier": 2.0
         }
       ],
       "note": "Uses GPT-5.6 Sol credit rates."
@@ -121,7 +297,22 @@
           "fast_credit_multiplier": 1.0
         }
       ],
-      "note": "Requires separate approval and provisioning; no additional Fast credit multiplier is documented."
+      "note": "Credit rates for GPT-5.5 Cyber and GPT-5.6 Cyber. Requires separate approval and provisioning."
+    },
+    {
+      "key": "gpt-6-cyber",
+      "label": "GPT-6 Cyber",
+      "versions": [
+        {
+          "effective_at": "2026-11-05T00:00:00Z",
+          "event": "2026-11-05-gpt-6-cyber-launch",
+          "input_credits_per_million": 500.0,
+          "cached_input_credits_per_million": 50.0,
+          "output_credits_per_million": 2500.0,
+          "fast_credit_multiplier": 1.0
+        }
+      ],
+      "note": "Codex credit rate for approved Daybreak Red access to GPT-6 Cyber."
     },
     {
       "key": "gpt-5.6-terra",
@@ -141,6 +332,14 @@
           "cached_input_credits_per_million": 5.0,
           "output_credits_per_million": 300.0,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 50.0,
+          "cached_input_credits_per_million": 5.0,
+          "output_credits_per_million": 300.0,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
@@ -162,12 +361,50 @@
           "cached_input_credits_per_million": 0.5,
           "output_credits_per_million": 30.0,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 5.0,
+          "cached_input_credits_per_million": 0.5,
+          "output_credits_per_million": 30.0,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
     {
+      "key": "gpt-6-rosalind",
+      "label": "GPT-6 Rosalind Research",
+      "versions": [
+        {
+          "effective_at": "2026-10-30T00:00:00Z",
+          "event": "2026-10-30-gpt-6-rosalind-research-launch",
+          "input_credits_per_million": 250.0,
+          "cached_input_credits_per_million": 25.0,
+          "output_credits_per_million": 1250.0,
+          "fast_credit_multiplier": 1.0
+        }
+      ],
+      "note": "Promotional pricing is available at least through 2026-12-31."
+    },
+    {
       "key": "gpt-rosalind-research",
-      "label": "GPT-Rosalind-Research",
+      "label": "GPT-5.5 Rosalind Research",
+      "versions": [
+        {
+          "effective_at": "2026-10-05T00:00:00Z",
+          "event": "2026-10-05-gpt-5.5-rosalind-research-billing",
+          "input_credits_per_million": 125.0,
+          "cached_input_credits_per_million": 12.5,
+          "output_credits_per_million": 625.0,
+          "fast_credit_multiplier": 1.0
+        }
+      ],
+      "note": "No Fast credit multiplier is documented."
+    },
+    {
+      "key": "gpt-rosalind-discovery",
+      "label": "GPT-5.5 Rosalind Discovery",
       "versions": [
         {
           "effective_at": null,
@@ -177,7 +414,7 @@
           "fast_credit_multiplier": 1.0
         }
       ],
-      "note": "No Fast credit multiplier is documented."
+      "note": "OpenAI's October 30 release notes confirm existing availability. The Codex launch date is undocumented."
     },
     {
       "key": "gpt-5.5",
@@ -189,6 +426,14 @@
           "cached_input_credits_per_million": 12.5,
           "output_credits_per_million": 750.0,
           "fast_credit_multiplier": 2.5
+        },
+        {
+          "effective_at": "2026-09-29T00:00:00Z",
+          "event": "2026-09-29-fast-credit-rate",
+          "input_credits_per_million": 125.0,
+          "cached_input_credits_per_million": 12.5,
+          "output_credits_per_million": 750.0,
+          "fast_credit_multiplier": 2.0
         }
       ]
     },
@@ -269,18 +514,28 @@
           "fast_credit_multiplier": 1.0
         }
       ]
+    },
+    {
+      "key": "codex-auto-review",
+      "label": "codex-auto-review",
+      "versions": [
+        {
+          "effective_at": "2026-10-06T07:13:54.094Z",
+          "event": "2026-10-06-codex-auto-review-free",
+          "input_credits_per_million": 0.0,
+          "cached_input_credits_per_million": 0.0,
+          "output_credits_per_million": 0.0,
+          "fast_credit_multiplier": 1.0
+        }
+      ],
+      "note": "Free for ChatGPT sign-in from the October 6, 2026 announcement."
     }
   ],
   "knownUnpriced": [
     {
-      "key": "codex-auto-review",
-      "label": "codex-auto-review",
-      "note": "No public token credit rate is documented for this reviewer model key."
-    },
-    {
       "key": "gpt-5.3-codex-spark",
       "label": "GPT-5.3-Codex-Spark",
-      "note": "research preview; uses a separate usage limit and has no token credit rate"
+      "note": "Research preview used a separate usage limit and had no token credit rate. Retired from Codex on 2026-09-14."
     }
   ]
 }
