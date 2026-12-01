@@ -53,7 +53,7 @@ fn doctor_json_reports_core_checks_and_pricing_source() {
             .iter()
             .any(|detail| detail
                 .as_str()
-                .is_some_and(|detail| detail.contains("uses a separate usage limit"))),
+                .is_some_and(|detail| detail.contains("Retired from Codex on 2026-09-14"))),
         "Spark unpriced note missing: {recent_usage}"
     );
 
@@ -105,7 +105,7 @@ fn doctor_json_reports_core_checks_and_pricing_source() {
         "pricing source detail missing: {details:?}"
     );
     assert!(
-        details.iter().any(|detail| detail == "Checked: 2026-09-30"),
+        details.iter().any(|detail| detail == "Checked: 2026-12-01"),
         "pricing checked_at detail missing: {details:?}"
     );
     assert!(
@@ -130,7 +130,7 @@ fn doctor_json_reports_core_checks_and_pricing_source() {
     assert_success(&doctor_table, "doctor table");
     assert_contains(
         &doctor_table.stdout,
-        "uses a separate usage limit",
+        "Retired from Codex on 2026-09-14",
         "doctor table",
     );
     assert_not_contains(&doctor_table.stdout, "Cycle file", "doctor table");
