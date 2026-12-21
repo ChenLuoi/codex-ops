@@ -460,13 +460,14 @@ Limit options:
 
 Pricing data is statically embedded from `data/codex-rate-card.json`. The
 current snapshot source is the [OpenAI Codex pricing
-documentation](https://learn.chatgpt.com/docs/pricing#token-rates), checked 2026-12-01. The
+documentation](https://learn.chatgpt.com/docs/pricing#token-rates), checked 2026-12-21. The
 table below lists the latest effective version of every model in the embedded
 rate card. An em dash means no public token credit rate is available for that
 key. Model keys are the values used to match session records.
 
 | Model | Key | Input / 1M | Cached input / 1M | Output / 1M | Fast multiplier | Note |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
+| GPT-6.3 Astra | `gpt-6.3-astra` | 200 credits | 10 credits | 1,000 credits | 2.0x |  |
 | GPT-6.2 Astra | `gpt-6.2-astra` | 200 credits | 10 credits | 1,000 credits | 2.0x |  |
 | GPT-6.2 Astra Law | `gpt-6.2-astra-law` | 200 credits | 10 credits | 1,000 credits | 1.0x | [Trusted Access, promotional pricing at least through 2026-12-31](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing) |
 | GPT-6 Astra | `gpt-6-astra` | 250 credits | 25 credits | 1,250 credits | 2.0x |  |
@@ -476,8 +477,8 @@ key. Model keys are the values used to match session records.
 | GPT-6.1 Terra | `gpt-6.1-terra` | 25 credits | 1.25 credits | 125 credits | 2.0x |  |
 | GPT-6 Sol | `gpt-6-sol` | 50 credits | 5 credits | 250 credits | 2.0x |  |
 | GPT-6 Luna | `gpt-6-luna` | 2.5 credits | 0.25 credits | 12.5 credits | 2.0x |  |
-| GPT-5.6 Sol | `gpt-5.6-sol` | 100 credits | 10 credits | 500 credits | 2.0x | promotional rate still listed on 2026-12-01 |
-| Daybreak Blue | `gpt-daybreak-blue-latest` | 100 credits | 10 credits | 500 credits | 2.0x | uses GPT-5.6 Sol credit rates |
+| GPT-5.6 Sol | `gpt-5.6-sol` | 125 credits | 12.5 credits | 750 credits | 2.0x | promotional rate ended; standard rate restored |
+| Daybreak Blue | `gpt-daybreak-blue-latest` | 125 credits | 12.5 credits | 750 credits | 2.0x | uses GPT-5.6 Sol credit rates |
 | Daybreak Red | `gpt-daybreak-red-latest` | 312.5 credits | 31.25 credits | 1,875 credits | 1.0x | includes the `gpt-5.5-cyber-preview` and `gpt-5.6-cyber` model IDs |
 | GPT-6 Cyber | `gpt-6-cyber` | 500 credits | 50 credits | 2,500 credits | 1.0x | [Codex rate for approved Daybreak Red access](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing) |
 | GPT-5.6 Terra | `gpt-5.6-terra` | 50 credits | 5 credits | 300 credits | 2.0x |  |
@@ -522,6 +523,7 @@ date as the cutoff.
 | GPT-6 Cyber | 2026-11-05 | [Codex rollout](https://openai.com/index/introducing-gpt-6-cyber/) |
 | GPT-6.2 Astra and GPT-6.2 Sol | 2026-11-17 | [Work and Codex rollout](https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol) |
 | GPT-6.2 Astra Law | 2026-11-17 | [Trusted Access rollout](https://openai.com/index/astra-law-6-2/) |
+| GPT-6.3 Astra | 2026-12-11 | [GPT-6.3 Astra launch](https://learn.chatgpt.com/docs/whats-new/gpt-63-astra) |
 
 Historical price changes are selected using each usage record's UTC timestamp.
 A record at the exact effective timestamp uses the new price. Prices below are
@@ -532,6 +534,8 @@ shown as input / cached input / output credits per 1M tokens.
 | GPT-5.6 Terra | 62.50 / 6.250 / 375 credits (2.5x fast) | 50 / 5 / 300 credits (2.5x fast) | 2026-07-30T17:17:05.167Z | [GPT-5.6 Terra and Luna price reduction](https://x.com/OpenAI/status/2082878156483219672); official announcement time used as the auditable proxy cutoff |
 | GPT-5.6 Luna | 25 / 2.50 / 150 credits (2.5x fast) | 5 / 0.5 / 30 credits (2.5x fast) | 2026-07-30T17:17:05.167Z | [GPT-5.6 Terra and Luna price reduction](https://x.com/OpenAI/status/2082878156483219672); official announcement time used as the auditable proxy cutoff |
 | GPT-5.6 Sol | 125 / 12.50 / 750 credits (2.5x fast) | 100 / 10 / 500 credits (2.5x fast) | 2026-09-04T00:00:00Z | [GPT-5.6 Sol promotional pricing](https://learn.chatgpt.com/docs/pricing); documented GPT-6 Astra launch date at UTC midnight used as the auditable proxy cutoff |
+| GPT-5.6 Sol | 100 / 10 / 500 credits (2.0x fast) | 125 / 12.5 / 750 credits (2.0x fast) | 2026-12-03T00:00:00Z | [GPT-5.6 Sol promotion ended](https://learn.chatgpt.com/docs/pricing); archived pages show the change between 00:35 and 19:34 UTC on 2026-12-03, so UTC midnight is a date-level proxy |
+| Daybreak Blue | 100 / 10 / 500 credits (2.0x fast) | 125 / 12.5 / 750 credits (2.0x fast) | 2026-12-03T00:00:00Z | [Uses GPT-5.6 Sol credit rates](https://learn.chatgpt.com/docs/pricing); same date-level proxy as GPT-5.6 Sol |
 
 The Fast credit multiplier switches from 2.5x to 2.0x at 2026-09-29T00:00:00Z
 for GPT-6 Astra, GPT-6 Sol, GPT-6 Luna, GPT-5.6 Sol, Terra and Luna, Daybreak

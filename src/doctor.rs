@@ -652,7 +652,7 @@ mod tests {
         assert_eq!(check.status, "ok");
         assert_eq!(
             check.message,
-            "26 priced model(s), 1 known unpriced model(s)"
+            "27 priced model(s), 1 known unpriced model(s)"
         );
         assert!(check
             .details
