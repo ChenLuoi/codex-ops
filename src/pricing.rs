@@ -188,6 +188,7 @@ pub fn pricing_key_for_model(model: &str) -> String {
         "gpt-6.2 astra" => "gpt-6.2-astra".to_string(),
         "gpt-6.2 astra law" | "gpt-6.2 astra for law" => "gpt-6.2-astra-law".to_string(),
         "gpt-6.2 sol" => "gpt-6.2-sol".to_string(),
+        "gpt-6.3 astra" => "gpt-6.3-astra".to_string(),
         "gpt-6 astra" | "astra" => "gpt-6-astra".to_string(),
         "gpt-6 astra law" | "gpt-6 astra for law" => "gpt-6-astra-law".to_string(),
         "gpt-6.1 sol" => "gpt-6.1-sol".to_string(),
@@ -674,6 +675,7 @@ mod tests {
         assert_eq!(pricing_key_for_model("GPT-5.4   MINI"), "gpt-5.4-mini");
         assert_eq!(pricing_key_for_model("GPT-6 Astra"), "gpt-6-astra");
         assert_eq!(pricing_key_for_model("GPT-6.2 Astra"), "gpt-6.2-astra");
+        assert_eq!(pricing_key_for_model("GPT-6.3 Astra"), "gpt-6.3-astra");
         assert_eq!(
             pricing_key_for_model("GPT-6.2 Astra for Law"),
             "gpt-6.2-astra-law"
@@ -730,7 +732,7 @@ mod tests {
     #[test]
     fn loads_gpt_5_6_pricing_from_rate_card() {
         let expected = [
-            ("gpt-5.6-sol", "GPT-5.6 Sol", 100.0, 10.0, 500.0),
+            ("gpt-5.6-sol", "GPT-5.6 Sol", 125.0, 12.5, 750.0),
             ("gpt-5.6-terra", "GPT-5.6 Terra", 50.0, 5.0, 300.0),
             ("gpt-5.6-luna", "GPT-5.6 Luna", 5.0, 0.5, 30.0),
         ];
@@ -748,6 +750,7 @@ mod tests {
     #[test]
     fn loads_new_model_pricing_by_session_key() {
         let expected = [
+            ("gpt-6.3-astra", "GPT-6.3 Astra", 200.0, 10.0, 1000.0, 2.0),
             ("gpt-6.2-astra", "GPT-6.2 Astra", 200.0, 10.0, 1000.0, 2.0),
             (
                 "gpt-6.2-astra-law",
@@ -774,9 +777,9 @@ mod tests {
             (
                 "gpt-daybreak-blue-latest",
                 "Daybreak Blue",
-                100.0,
-                10.0,
-                500.0,
+                125.0,
+                12.5,
+                750.0,
                 2.0,
             ),
             (
@@ -889,7 +892,7 @@ mod tests {
         assert_eq!(astra.credit_multiplier, 2.0);
         assert!((astra.credits - 1.16).abs() < 0.000001);
         assert_eq!(daybreak_blue.credit_multiplier, 2.0);
-        assert!((daybreak_blue.credits - 0.464).abs() < 0.000001);
+        assert!((daybreak_blue.credits - 0.655).abs() < 0.000001);
     }
 
     #[test]
@@ -983,10 +986,10 @@ mod tests {
             CODEX_RATE_CARD_SOURCE.url,
             "https://learn.chatgpt.com/docs/pricing"
         );
-        assert_eq!(CODEX_RATE_CARD_SOURCE.checked_at, "2026-12-01");
+        assert_eq!(CODEX_RATE_CARD_SOURCE.checked_at, "2026-12-21");
         assert_eq!(CODEX_RATE_CARD_SOURCE.credit_to_usd, "25 credits = $1");
         assert!((CODEX_RATE_CARD_SOURCE.credits_per_usd - 25.0).abs() < f64::EPSILON);
-        assert_eq!(list_model_pricing().len(), 26);
+        assert_eq!(list_model_pricing().len(), 27);
         let unpriced = list_known_unpriced_models();
         assert_eq!(unpriced.len(), 1);
         assert_eq!(unpriced[0].key, "gpt-5.3-codex-spark");
@@ -1120,7 +1123,21 @@ mod tests {
 
         assert_eq!(before.credits, 125.0);
         assert_eq!(at.credits, 100.0);
-        assert_eq!(calculate_credit_cost("gpt-5.6", usage).credits, 100.0);
+
+        let promotion_end = parse_timestamp("2026-12-03T00:00:00Z", "test.cutoff");
+        let end_before = calculate_credit_cost_at(
+            "gpt-5.6-sol",
+            usage,
+            promotion_end - chrono::Duration::milliseconds(1),
+        );
+        let end_at = calculate_credit_cost_at("gpt-5.6-sol", usage, promotion_end);
+        assert_eq!(end_before.credits, 100.0);
+        assert_eq!(end_at.credits, 125.0);
+        assert_eq!(calculate_credit_cost("gpt-5.6", usage).credits, 125.0);
+        assert_eq!(
+            calculate_credit_cost_at("Daybreak Blue", usage, promotion_end).credits,
+            125.0
+        );
     }
 
     #[test]
@@ -1163,6 +1180,7 @@ mod tests {
             ("gpt-6.2-astra", "2026-11-17T00:00:00Z"),
             ("gpt-6.2-astra-law", "2026-11-17T00:00:00Z"),
             ("gpt-6.2-sol", "2026-11-17T00:00:00Z"),
+            ("gpt-6.3-astra", "2026-12-11T00:00:00Z"),
         ] {
             let cutoff = parse_timestamp(effective_at, "test.cutoff");
             let before = cutoff - chrono::Duration::milliseconds(1);
@@ -1197,6 +1215,8 @@ mod tests {
                 "gpt-6-luna",
                 "gpt-6-sol",
                 "gpt-daybreak-blue-latest",
+                "gpt-5.6-sol",
+                "gpt-daybreak-blue-latest",
             ]
         );
         for change in changes.iter().take(2) {
@@ -1220,7 +1240,7 @@ mod tests {
 
         let cutoff = parse_timestamp("2026-09-29T00:00:00Z", "test.cutoff");
         let before = cutoff - chrono::Duration::milliseconds(1);
-        for change in &changes[3..] {
+        for change in &changes[3..11] {
             let model = &change.model_key;
             assert_eq!(change.effective_at, cutoff);
             assert_eq!(change.event.key, "2026-09-29-fast-credit-rate");
@@ -1236,6 +1256,17 @@ mod tests {
                     .fast_credit_multiplier,
                 2.0
             );
+        }
+
+        let promotion_end = parse_timestamp("2026-12-03T00:00:00Z", "test.cutoff");
+        for change in &changes[11..] {
+            assert_eq!(change.effective_at, promotion_end);
+            assert_eq!(change.event.key, "2026-12-03-gpt-5.6-sol-promotion-end");
+            assert_eq!(change.old_pricing.input_credits_per_million, 100.0);
+            assert_eq!(change.new_pricing.input_credits_per_million, 125.0);
+            assert_eq!(change.new_pricing.cached_input_credits_per_million, 12.5);
+            assert_eq!(change.new_pricing.output_credits_per_million, 750.0);
+            assert_eq!(change.new_pricing.fast_credit_multiplier, 2.0);
         }
     }
 

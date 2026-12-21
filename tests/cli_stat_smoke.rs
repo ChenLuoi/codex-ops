@@ -93,13 +93,14 @@ fn stat_json_schema_and_account_attribution_are_stable() {
 #[test]
 fn stat_prices_new_models_and_reports_known_unpriced_keys() {
     let sandbox = Sandbox::new();
-    let sessions_dir = sandbox.home.join("new-model-sessions/2026/11/18");
+    let sessions_dir = sandbox.home.join("new-model-sessions/2026/12/12");
     fs::create_dir_all(&sessions_dir).expect("create new model sessions dir");
     let models = [
         ("astra", "gpt-6-astra"),
         ("astra-law", "gpt-6-astra-law"),
         ("astra-6.2", "gpt-6.2-astra"),
         ("astra-law-6.2", "gpt-6.2-astra-law"),
+        ("astra-6.3", "gpt-6.3-astra"),
         ("daybreak-blue", "gpt-daybreak-blue-latest"),
         ("daybreak-red", "gpt-daybreak-red-latest"),
         ("cyber-5.5", "gpt-5.5-cyber-preview"),
@@ -117,7 +118,7 @@ fn stat_prices_new_models_and_reports_known_unpriced_keys() {
     ];
 
     for (session_id, model) in models {
-        let timestamp = "2026-11-18T12:00:00.000Z";
+        let timestamp = "2026-12-12T12:00:00.000Z";
         let session_meta = serde_json::json!({
             "timestamp": timestamp,
             "type": "session_meta",
@@ -188,12 +189,13 @@ fn stat_prices_new_models_and_reports_known_unpriced_keys() {
         ("gpt-6-astra-law", 250.0),
         ("gpt-6.2-astra", 200.0),
         ("gpt-6.2-astra-law", 200.0),
+        ("gpt-6.3-astra", 200.0),
         ("gpt-6-sol", 50.0),
         ("gpt-6.1-sol", 50.0),
         ("gpt-6.2-sol", 50.0),
         ("gpt-6.1-terra", 25.0),
         ("gpt-6-luna", 2.5),
-        ("gpt-daybreak-blue-latest", 100.0),
+        ("gpt-daybreak-blue-latest", 125.0),
         ("gpt-daybreak-red-latest", 312.5),
         ("gpt-5.5-cyber-preview", 312.5),
         ("gpt-6-cyber", 500.0),
@@ -221,12 +223,12 @@ fn stat_prices_new_models_and_reports_known_unpriced_keys() {
 
     assert_json_f64(
         &report["totals"]["credits"],
-        2802.5,
+        3027.5,
         "new model total credits",
     );
     assert_json_eq(
         &report["totals"]["pricedCalls"],
-        17,
+        18,
         "new model priced calls",
     );
     assert_json_eq(
